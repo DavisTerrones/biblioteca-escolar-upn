@@ -1,0 +1,4 @@
+$kind: http-request
+url: "{{baseUrl}}/api/v1/sanciones/1/levantar"
+method: PATCH
+order: 9000

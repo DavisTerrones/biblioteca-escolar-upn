@@ -1,0 +1,54 @@
+KIT DE INTEGRACION ANGULAR + BACKEND (DEMO ACADEMICA)
+===================================================
+Objetivo: documentar "Integracion con Angular y pruebas funcionales", usando DATOS REALES
+ya existentes en MySQL por medio del backend Spring Boot.
+
+ARCHIVOS
+- src/app/biblioteca-api.service.ts: servicios HTTP reales (sin datos ficticios)
+- src/app/app.component.*: interfaz, estados, mensajes de error
+- proxy.conf.json: redirige /api a Spring Boot localhost:8081 en desarrollo
+- INICIAR_FRONTEND.cmd: instalacion/arranque con doble clic
+- EVIDENCIAS_BACKEND/: capturas aportadas durante esta conversacion (no capturas Angular)
+
+INICIO RAPIDO - WINDOWS
+1. NO sobrescribas la carpeta actual biblioteca-backend-nuevo.
+2. Extrae este ZIP en el Escritorio, en una carpeta aparte, p.ej. biblioteca-angular-integracion.
+3. Mantiene Spring Boot activo en 8081 desde VS Code, con DB_PASSWORD y BIBLIOTECA_TEST_PASSWORD.
+4. En VS Code abre la NUEVA carpeta biblioteca-angular-integracion y su terminal integrada.
+5. Comprueba: node -v ; npm -v. Angular 21 requiere Node 20.19+/22.12+/24+ (versiones compatibles).
+   Si no hay node/npm, instalar Node.js LTS compatible desde https://nodejs.org/
+6. Terminal de VS Code, dentro de la carpeta Angular:
+      npm.cmd install
+      npm.cmd start
+7. En navegador: http://localhost:4200
+
+SIN MODIFICAR LA SEGURIDAD DEL BACKEND
+El proxy de Angular envia solicitudes a localhost:8081. Por ello no necesita activar CORS
+para la ejecucion local con "npm start". Los endpoints protegidos requieren credenciales
+HTTP Basic DE PRUEBA, no JWT. En el panel, escribe usuario bibliotecario y la contrasena
+BIBLIOTECA_TEST_PASSWORD. No es la contrasena de MySQL.
+
+PRUEBAS Y CAPTURAS (EJECUTAR, NO INVENTAR)
+A. Catalogo: observar libros existentes y probar filtro; captura de navegador y Network.
+B. Lectores: configurar Basic Auth y listar al lector de ID 1; captura de navegador.
+C. Prestamos: comprobar ejemplar disponible antes de prestarlo; registrar con lector real;
+   capturar nueva fila y renovar/devolver una sola vez.
+D. Errores: pantalla "Pruebas y errores" -> 404, 400, 401. Capturar mensajes visibles.
+E. Caida de backend: detener Spring Boot; volver a consultar catalogo; capturar mensaje
+   "No se pudo comunicar...". Reiniciar backend inmediatamente despues.
+F. Incidencia y solucion: registrar que al usar URLs absolutas entre puertos diferentes
+   el navegador podria exigir CORS; la solucion APLICADA es un proxy en Angular. No afirmar
+   que hubo un error CORS si no se observo en tus pruebas.
+
+COMPROBACIONES
+- Angular en puerto 4200, Java en 8081, MySQL en 3306.
+- El frontend debe obtener contenido real: al reiniciar Spring Boot o actualizar la BD,
+  la consulta (Actualizar) refleja los datos que devuelve la API.
+- Credenciales no se guardan en localStorage; tras recargar pagina es necesario reingresar.
+- El frontend es una evidencia funcional parcial del sistema, NO implementa JWT ni roles
+  de produccion ni todas las pantallas del capitulo II.
+- El boton de prueba 400 envia campos obligatorios vacios deliberadamente para evidenciar
+  que es el backend quien devuelve la validacion.
+
+NO SUBIR PUBLICAMENTE CAPTURAS CON CONTRASENAS O USUARIOS REALES.
+No se incluyen node_modules ni capturas Angular porque debes ejecutarlo para generarlas.

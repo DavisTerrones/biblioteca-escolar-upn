@@ -1,0 +1,4 @@
+$kind: http-request
+url: "{{baseUrl}}/api/v1/prestamos/1/renovacion"
+method: POST
+order: 5000

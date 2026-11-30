@@ -1,0 +1,112 @@
+<div class="layout">
+  <aside class="side">
+    <div class="brand"><div class="brandmark">B</div><div><strong>BIBLIOTECA</strong><small>Gestión escolar</small></div></div>
+    <div class="side-caption">APLICACIÓN INTEGRADA</div>
+    <nav aria-label="Secciones">
+      <button [class.selected]="seccion()==='catalogo'" (click)="irA('catalogo')">▦ <span>Catálogo</span></button>
+      <button [class.selected]="seccion()==='lectores'" (click)="irA('lectores')">♙ <span>Lectores</span></button>
+      <button [class.selected]="seccion()==='prestamos'" (click)="irA('prestamos')">⇄ <span>Préstamos</span></button>
+      <button [class.selected]="seccion()==='sanciones'" (click)="irA('sanciones')">◈ <span>Sanciones</span></button>
+      <button [class.selected]="seccion()==='pruebas'" (click)="irA('pruebas')">✓ <span>Pruebas y errores</span></button>
+    </nav>
+    <div class="side-foot"><span class="dot" [class.on]="apiDisponible()===true" [class.off]="apiDisponible()===false"></span>
+      {{apiDisponible()===true ? 'API responde' : apiDisponible()===false ? 'API no disponible' : error() ? 'Error en solicitud' : 'Sin comprobar'}}
+      <small>Spring Boot · puerto 8081</small></div>
+  </aside>
+  <div class="main">
+    <header class="top"><span>UPN · Soluciones Web y Aplicaciones Distribuidas</span><span class="pill">Integración Angular + API REST</span></header>
+    <div class="content">
+      <section class="intro"><div><p class="eyebrow">SISTEMA BIBLIOTECARIO</p><h1>{{seccion()==='catalogo' ? 'Catálogo bibliográfico' : seccion()==='lectores' ? 'Gestión de lectores' : seccion()==='prestamos' ? 'Circulación y préstamos' : seccion()==='sanciones' ? 'Sanciones registradas' : 'Pruebas funcionales'}}</h1>
+        <p class="subtitle">Información real recuperada desde Spring Boot y MySQL. Sin registros simulados en la interfaz.</p></div>
+      </section>
+      <section class="credential card"><div class="credential-info"><h2>Acceso de bibliotecario <span class="tiny-pill">Temporal · HTTP Basic</span></h2>
+        <p>Solo se utiliza para operaciones protegidas en tu computadora. La contraseña permanece en memoria, no se guarda en el navegador.</p></div>
+        <div class="credential-fields"><label>Usuario<input [(ngModel)]="usuario" placeholder="bibliotecario" autocomplete="off" /></label>
+          <label>Contraseña de prueba<input type="password" [(ngModel)]="clave" placeholder="Contraseña de Spring Security" autocomplete="off" /></label>
+          <button class="btn primary" (click)="conectar()">Aplicar credenciales</button>
+          <button class="btn quiet" (click)="desconectar()">Limpiar</button></div>
+        <p class="auth-state">{{credenciales() ? 'Credenciales configuradas para rutas protegidas' : 'Catálogo público disponible. Configura credenciales para gestionar lectores y préstamos.'}}</p>
+      </section>
+      <div *ngIf="aviso()" class="message success" role="status">✓ {{aviso()}}</div>
+      <div *ngIf="error()" class="message error" role="alert">⚠ {{error()}}</div>
+      <div *ngIf="ocupado()" class="loading">Consultando al servidor…</div>
+
+      <ng-container *ngIf="seccion()==='catalogo'">
+        <div class="stats"><div class="stat"><small>Libros encontrados</small><strong>{{catalogoActualizado() ? totalLibros() : '—'}}</strong><span>{{catalogoActualizado() ? 'Dato del backend' : 'Consulta no disponible'}}</span></div>
+          <div class="stat"><small>Resultados en pantalla</small><strong>{{catalogoActualizado() ? libros().length : '—'}}</strong><span>{{catalogoActualizado() ? 'Consulta paginada' : 'Sin datos actualizados'}}</span></div>
+          <div class="stat"><small>Endpoint</small><strong class="code-label">GET /libros</strong><span>Acceso público</span></div></div>
+        <section class="card"><div class="section-head"><div><h2>Buscar en el catálogo</h2><p>Filtra títulos, autores, ISBN o categoría.</p></div><button class="btn quiet" (click)="cargarLibros()">Actualizar</button></div>
+          <div class="filters"><label>Buscar<input [(ngModel)]="busqueda" placeholder="Título, autor o ISBN" (keyup.enter)="cargarLibros()" /></label>
+            <label>Categoría<input [(ngModel)]="categoria" placeholder="Ej. Literatura" (keyup.enter)="cargarLibros()" /></label>
+            <button class="btn primary" (click)="cargarLibros()">Buscar</button></div>
+          <div class="table-wrap"><table><thead><tr><th>ID</th><th>Título</th><th>Autor</th><th>Categoría</th><th>Ubicación</th></tr></thead><tbody>
+            <tr *ngFor="let b of libros()"><td>{{b.id}}</td><td><strong>{{b.titulo}}</strong></td><td>{{b.autor}}</td><td>{{b.categoria}}</td><td>{{b.ubicacion}}</td></tr>
+            <tr *ngIf="libros().length===0"><td colspan="5" class="empty">{{catalogoActualizado() ? 'La búsqueda no encontró libros.' : 'No hay datos actualizados. Comprueba la conexión y pulsa Actualizar.'}}</td></tr></tbody></table></div>
+        </section>
+        <section class="card"><div class="section-head"><div><h2>Registrar un libro</h2><p>El registro se enviará a <code>POST /api/v1/libros</code>. El servidor valida y guarda.</p></div></div>
+          <div class="form-grid"><label>Título<input [(ngModel)]="libro.titulo" placeholder="Título obligatorio" /></label>
+            <label>Autor<input [(ngModel)]="libro.autor" placeholder="Autor obligatorio" /></label>
+            <label>Categoría<input [(ngModel)]="libro.categoria" placeholder="Categoría obligatoria" /></label>
+            <label>Ubicación<input [(ngModel)]="libro.ubicacion" placeholder="Estante" /></label>
+            <label>Ejemplares<input type="number" min="1" [(ngModel)]="libro.cantidadEjemplares" /></label>
+          </div><div class="actions"><button class="btn primary" [disabled]="ocupado()" (click)="crearLibro()">Guardar en MySQL</button><span>Para probar el error 400, puedes enviar campos obligatorios vacíos.</span></div>
+        </section>
+      </ng-container>
+
+      <ng-container *ngIf="seccion()==='lectores'">
+        <section class="card"><div class="section-head"><div><h2>Lectores registrados</h2><p>Datos consultados a <code>GET /api/v1/lectores</code>.</p></div><button class="btn quiet" (click)="cargarLectores()">Actualizar</button></div>
+          <div class="table-wrap"><table><thead><tr><th>ID</th><th>DNI</th><th>Código</th><th>Estudiante</th><th>Nivel</th><th>Grado / sección</th></tr></thead><tbody>
+            <tr *ngFor="let l of lectores()"><td>{{l.id}}</td><td>{{l.dni}}</td><td>{{l.codigoEstudiante || '—'}}</td><td><strong>{{l.nombres}} {{l.apellidos}}</strong></td><td>{{l.nivel}}</td><td>{{l.grado}}° {{l.seccion}}</td></tr>
+            <tr *ngIf="lectores().length===0"><td colspan="6" class="empty">Sin lectores disponibles o pendiente de autenticación.</td></tr></tbody></table></div>
+        </section>
+        <section class="card"><div class="section-head"><div><h2>Nuevo lector de secundaria</h2><p>Envía un registro real al backend. Utiliza un DNI de prueba no registrado.</p></div></div>
+          <div class="form-grid"><label>DNI (8 dígitos)<input [(ngModel)]="lector.dni" maxlength="8" placeholder="DNI nuevo" /></label>
+            <label>Código institucional<input [(ngModel)]="lector.codigoEstudiante" placeholder="EST-002" /></label>
+            <label>Nombres<input [(ngModel)]="lector.nombres" /></label><label>Apellidos<input [(ngModel)]="lector.apellidos" /></label>
+            <label>Nivel<select [(ngModel)]="lector.nivel"><option value="SECUNDARIA">Secundaria</option></select></label>
+            <label>Grado<input [(ngModel)]="lector.grado" placeholder="3" /></label><label>Sección<input [(ngModel)]="lector.seccion" placeholder="A" /></label>
+            <label>Turno<select [(ngModel)]="lector.turno"><option value="MANANA">Mañana</option><option value="TARDE">Tarde</option></select></label></div>
+          <div class="actions"><button class="btn primary" [disabled]="ocupado()" (click)="crearLector()">Registrar lector</button></div>
+        </section>
+      </ng-container>
+
+      <ng-container *ngIf="seccion()==='prestamos'">
+        <div class="stats"><div class="stat"><small>Préstamos activos</small><strong>{{activos()}}</strong><span>Según registros reales</span></div><div class="stat"><small>Total consultado</small><strong>{{prestamos().length}}</strong><span>Todos los estados</span></div><div class="stat"><small>Regla de préstamo</small><strong class="code-label">7 días</strong><span>Según configuración actual del backend</span></div></div>
+        <section class="card"><div class="section-head"><div><h2>Registrar préstamo</h2><p>Elige un lector real y escribe el código físico de un ejemplar disponible.</p></div></div>
+          <div class="form-grid"><label>Lector<select [(ngModel)]="lectorSeleccionado"><option [ngValue]="0">Selecciona un lector</option><option *ngFor="let l of lectores()" [ngValue]="l.id">{{l.id}} · {{l.nombres}} {{l.apellidos}}</option></select></label>
+            <label>Código de ejemplar<input [(ngModel)]="codigoEjemplar" placeholder="Ej. LIB-000002-002" /></label>
+          </div><div class="actions"><button class="btn quiet" (click)="comprobarEjemplar()">Comprobar ejemplar</button><button class="btn primary" [disabled]="ocupado()" (click)="crearPrestamo()">Confirmar préstamo</button></div>
+          <div *ngIf="ejemplarActual() as ejemplar" class="detail-line">Ejemplar <strong>{{ejemplar.codigo}}</strong> — <span [class.available]="ejemplar.estado==='DISPONIBLE'">{{ejemplar.estado}}</span> · Libro ID {{ejemplar.libroId}}</div>
+        </section>
+        <section class="card"><div class="section-head"><div><h2>Préstamos registrados</h2><p>Renueva y devuelve desde la interfaz. Cada operación actualiza MySQL.</p></div><button class="btn quiet" (click)="cargarPrestamos()">Actualizar</button></div>
+          <div class="table-wrap"><table><thead><tr><th>ID</th><th>Lector</th><th>Códigos</th><th>Vencimiento</th><th>Estado</th><th>Renov.</th><th>Acciones</th></tr></thead><tbody>
+            <tr *ngFor="let p of prestamos()"><td>{{p.id}}</td><td>{{p.lectorId}}</td><td class="small-text">{{p.codigosEjemplares.join(', ')}}</td><td>{{p.fechaLimite}}</td><td><span class="status" [class.available]="p.estado==='ACTIVO'">{{p.estado}}</span></td><td>{{p.renovaciones}}</td>
+              <td><div *ngIf="p.estado==='ACTIVO'" class="inline-actions"><button class="btn mini" [disabled]="ocupado()" (click)="renovar(p.id)">Renovar</button><button class="btn mini primary" [disabled]="ocupado()" (click)="devolver(p.id)">Devolver</button></div><span *ngIf="p.estado!=='ACTIVO'">—</span></td></tr>
+            <tr *ngIf="prestamos().length===0"><td colspan="7" class="empty">Sin préstamos disponibles o pendiente de autenticación.</td></tr></tbody></table></div>
+          <div class="actions"><label>Condición para devolver<select [(ngModel)]="condicion"><option value="BUENO">Bueno</option></select></label><span>Para esta demostración se utiliza devolución en buen estado.</span></div>
+        </section>
+      </ng-container>
+
+      <ng-container *ngIf="seccion()==='sanciones'">
+        <section class="card"><div class="section-head"><div><h2>Consulta de sanciones</h2><p>Se muestran los estados devueltos por <code>GET /api/v1/sanciones</code>.</p></div><button class="btn quiet" (click)="cargarSanciones()">Actualizar</button></div>
+        <div class="table-wrap"><table><thead><tr><th>ID</th><th>Lector</th><th>Motivo</th><th>Medida</th><th>Estado</th><th>Registro</th></tr></thead><tbody>
+          <tr *ngFor="let s of sanciones()"><td>{{s.id}}</td><td>{{s.lectorId}}</td><td>{{s.motivo}}</td><td>{{s.medida}}</td><td><span class="status" [class.available]="s.estado==='LEVANTADA'">{{s.estado}}</span></td><td>{{s.fechaRegistro}}</td></tr>
+          <tr *ngIf="sanciones().length===0"><td colspan="6" class="empty">No hay sanciones registradas.</td></tr></tbody></table></div></section>
+      </ng-container>
+
+      <ng-container *ngIf="seccion()==='pruebas'">
+        <section class="card"><div class="section-head"><div><h2>Pruebas reales de errores</h2><p>Estos botones envían peticiones al backend, no muestran respuestas inventadas.</p></div></div>
+          <div class="test-list"><div><strong>404 · Recurso inexistente</strong><p>Consulta el libro 999999, que no debería existir.</p><button class="btn quiet" (click)="prueba('404')">Enviar GET</button></div>
+            <div><strong>400 · Validaciones del servidor</strong><p>Intenta registrar un libro sin sus campos obligatorios. Requiere bibliotecario.</p><button class="btn quiet" (click)="prueba('400')">Enviar POST inválido</button></div>
+            <div><strong>401 · Acceso no autorizado</strong><p>Envía un POST de lector con credenciales incorrectas para comprobar la respuesta 401 del backend.</p><button class="btn quiet" (click)="prueba('401')">Enviar POST no autorizado</button></div></div>
+          <p class="hint">Para demostrar un fallo de comunicación, detén temporalmente Spring Boot en VS Code y pulsa “Actualizar” en el Catálogo. La interfaz mostrará el error real de conexión. Después reinicia el backend.</p>
+        </section>
+        <section class="card"><div class="section-head"><div><h2>Incidencias observadas en esta sesión</h2><p>Se registran los errores que Angular recibió realmente de la API durante las pruebas.</p></div></div>
+          <div class="table-wrap"><table><thead><tr><th>Hora</th><th>Acción</th><th>HTTP</th><th>Mensaje</th></tr></thead><tbody><tr *ngFor="let i of incidencias()"><td>{{i.hora}}</td><td>{{i.accion}}</td><td>{{i.codigo}}</td><td>{{i.mensaje}}</td></tr>
+            <tr *ngIf="incidencias().length===0"><td colspan="4" class="empty">Aún no se han producido errores durante esta sesión.</td></tr></tbody></table></div>
+        </section>
+      </ng-container>
+      <footer>Proyecto académico de integración · Angular (presentación) → Spring Boot (API) → MySQL (persistencia). Autenticación HTTP Basic solo para desarrollo local.</footer>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,57 @@
+# Biblioteca Escolar UPN - exclusion de archivos locales o generados
+
+# Credenciales y configuracion privada
+.env
+.env.*
+!.env.example
+*.secret
+*.secrets
+secrets/
+**/application-local.properties
+**/application-dev.properties
+**/application-prod.properties
+**/application-local.yml
+**/application-dev.yml
+**/application-prod.yml
+
+# Dependencias y compilaciones Angular / Node
+**/node_modules/
+**/.angular/
+**/dist/
+**/out-tsc/
+**/coverage/
+**/.cache/
+
+# Compilaciones Java / Maven
+**/target/
+**/build/
+**/.gradle/
+*.class
+
+# Archivos locales de editores
+**/.vscode/
+**/.idea/
+*.iml
+*.ipr
+*.iws
+
+# Temporales y registros
+*.log
+*.tmp
+*.temp
+*.bak
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Comprimidos y copias de seguridad, no necesarios en repositorio
+*.zip
+*.rar
+*.7z
+*.tar
+*.gz
+05-Evidencias/
+02-Frontend-Angular/EVIDENCIAS_BACKEND/
+06-Documentacion/

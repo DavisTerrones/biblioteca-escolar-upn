@@ -1,0 +1,11 @@
+$kind: collection
+description: ""
+variables:
+  baseUrl: http://localhost:8081
+auth:
+  - id: e35a207c-c03d-4cb0-841b-d48af5b55031
+    type: basic
+    name: basic auth
+    credentials:
+      username: bibliotecario
+      password: ""

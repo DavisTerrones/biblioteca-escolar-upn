@@ -1,0 +1,17 @@
+$kind: http-request
+url: "{{baseUrl}}/api/v1/sanciones"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "lectorId": 1,
+      "prestamoId": 1,
+      "motivo": "RETRASO",
+      "medida": "BLOQUEO_TEMPORAL",
+      "diasBloqueo": 3,
+      "observaciones": "Prueba de sancion"
+    }
+order: 8000

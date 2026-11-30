@@ -1,0 +1,19 @@
+$kind: http-request
+url: "{{baseUrl}}/api/v1/lectores"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "dni": "12345678",
+      "codigoEstudiante": "EST-001",
+      "nombres": "Ana",
+      "apellidos": "Perez",
+      "nivel": "SECUNDARIA",
+      "grado": "3",
+      "seccion": "A",
+      "turno": "MANANA"
+    }
+order: 1000

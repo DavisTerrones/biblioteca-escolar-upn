@@ -1,0 +1,13 @@
+$kind: http-request
+url: "{{baseUrl}}/api/v1/prestamos/1/devolucion"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "condicion": "BUENO",
+      "observaciones": "Devuelto en buen estado"
+    }
+order: 6000

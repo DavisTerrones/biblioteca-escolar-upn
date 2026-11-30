@@ -1,0 +1,4 @@
+$kind: http-request
+url: "{{baseUrl}}/api/v1/prestamos?estado=ACTIVO"
+method: GET
+order: 4000

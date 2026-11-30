@@ -1,0 +1,15 @@
+$kind: http-request
+url: "{{baseUrl}}/api/v1/prestamos"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "lectorId": 1,
+      "codigosEjemplares": [
+        "LIB-000002-001"
+      ]
+    }
+order: 3000
